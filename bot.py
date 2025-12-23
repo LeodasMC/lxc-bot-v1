@@ -43,7 +43,7 @@ intents.message_content = True
 intents.members = True
 
 # Disable the default help command
-bot = commands.Bot(command_prefix='!', intents=intents, help_command=None)
+bot = commands.Bot(command_prefix='&', intents=intents, help_command=None)
 
 # CPU monitoring settings
 cpu_monitor_active = True
