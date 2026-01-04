@@ -2043,13 +2043,13 @@ async def show_help(ctx):
     embed = create_embed("📚 PhoenixHost Command Help - User Commands", "PhoenixHost VPS Manager Commands:", 0x1a1a1a)
 
     user_commands = [
-        ("!ping", "Check PhoenixHost bot latency"),
-        ("!uptime", "Show host uptime"),
-        ("!myvps", "List your PhoenixHost VPS"),
-        ("!manage [@user]", "Manage your VPS or another user's VPS (Admin only)"),
-        ("!share-user @user <vps_number>", "Share PhoenixHost VPS access"),
-        ("!share-ruser @user <vps_number>", "Revoke PhoenixHost VPS access"),
-        ("!manage-shared @owner <vps_number>", "Manage shared PhoenixHost VPS")
+        ("&ping", "Check PhoenixHost bot latency"),
+        ("&uptime", "Show host uptime"),
+        ("&myvps", "List your PhoenixHost VPS"),
+        ("&manage [@user]", "Manage your VPS or another user's VPS (Admin only)"),
+        ("&share-user @user <vps_number>", "Share PhoenixHost VPS access"),
+        ("&share-ruser @user <vps_number>", "Revoke PhoenixHost VPS access"),
+        ("&manage-shared @owner <vps_number>", "Manage shared PhoenixHost VPS")
     ]
 
     user_commands_text = "\n".join([f"**{cmd}** - {desc}" for cmd, desc in user_commands])
@@ -2061,31 +2061,31 @@ async def show_help(ctx):
         embed = create_embed("📚 PhoenixHost Command Help - Admin Commands", "PhoenixHost VPS Manager Commands:", 0x1a1a1a)
 
         admin_commands = [
-            ("!lxc-list", "List all LXC containers"),
-            ("!create <ram_gb> <cpu_cores> <disk_gb> @user", "Create custom PhoenixHost VPS"),
-            ("!delete-vps @user <vps_number> <reason>", "Delete user's PhoenixHost VPS"),
-            ("!add-resources <vps_id> [ram] [cpu] [disk]", "Add resources to a PhoenixHost VPS"),
-            ("!resize-vps <container> [ram] [cpu] [disk]", "Resize PhoenixHost VPS resources"),
-            ("!suspend-vps <container> [reason]", "Suspend a PhoenixHost VPS"),
-            ("!unsuspend-vps <container>", "Unsuspend a PhoenixHost VPS"),
-            ("!suspension-logs [container]", "View PhoenixHost suspension logs"),
-            ("!userinfo @user", "Get detailed PhoenixHost user information"),
-            ("!serverstats", "Show PhoenixHost server statistics"),
-            ("!vpsinfo [container]", "Get PhoenixHost VPS information"),
-            ("!list-all", "View all PhoenixHost VPS and user information"),
-            ("!restart-vps <container>", "Restart a PhoenixHost VPS"),
-            ("!backup-vps <container>", "Create PhoenixHost VPS snapshot"),
-            ("!restore-vps <container> <snapshot>", "Restore from PhoenixHost snapshot"),
-            ("!list-snapshots <container>", "List PhoenixHost VPS snapshots"),
-            ("!exec <container> <command>", "Execute command in PhoenixHost VPS"),
-            ("!stop-vps-all", "Stop all PhoenixHost VPS with lxc stop --all --force"),
-            ("!cpu-monitor <status|enable|disable>", "Control PhoenixHost CPU monitoring system"),
-            ("!clone-vps <container> [new_name]", "Clone a PhoenixHost VPS"),
-            ("!migrate-vps <container> <pool>", "Migrate PhoenixHost VPS to storage pool"),
-            ("!vps-stats <container>", "Show PhoenixHost VPS resource stats"),
-            ("!vps-network <container> <action> [value]", "Manage PhoenixHost network"),
-            ("!vps-processes <container>", "List PhoenixHost processes"),
-            ("!vps-logs <container> [lines]", "Show PhoenixHost system logs")
+            ("&lxc-list", "List all LXC containers"),
+            ("&create <ram_gb> <cpu_cores> <disk_gb> @user", "Create custom PhoenixHost VPS"),
+            ("&delete-vps @user <vps_number> <reason>", "Delete user's PhoenixHost VPS"),
+            ("&add-resources <vps_id> [ram] [cpu] [disk]", "Add resources to a PhoenixHost VPS"),
+            ("&resize-vps <container> [ram] [cpu] [disk]", "Resize PhoenixHost VPS resources"),
+            ("&suspend-vps <container> [reason]", "Suspend a PhoenixHost VPS"),
+            ("&unsuspend-vps <container>", "Unsuspend a PhoenixHost VPS"),
+            ("&suspension-logs [container]", "View PhoenixHost suspension logs"),
+            ("&userinfo @user", "Get detailed PhoenixHost user information"),
+            ("&serverstats", "Show PhoenixHost server statistics"),
+            ("&vpsinfo [container]", "Get PhoenixHost VPS information"),
+            ("&list-all", "View all PhoenixHost VPS and user information"),
+            ("&restart-vps <container>", "Restart a PhoenixHost VPS"),
+            ("&backup-vps <container>", "Create PhoenixHost VPS snapshot"),
+            ("&restore-vps <container> <snapshot>", "Restore from PhoenixHost snapshot"),
+            ("&list-snapshots <container>", "List PhoenixHost VPS snapshots"),
+            ("&exec <container> <command>", "Execute command in PhoenixHost VPS"),
+            ("&stop-vps-all", "Stop all PhoenixHost VPS with lxc stop --all --force"),
+            ("&cpu-monitor <status|enable|disable>", "Control PhoenixHost CPU monitoring system"),
+            ("&clone-vps <container> [new_name]", "Clone a PhoenixHost VPS"),
+            ("&migrate-vps <container> <pool>", "Migrate PhoenixHost VPS to storage pool"),
+            ("&vps-stats <container>", "Show PhoenixHost VPS resource stats"),
+            ("&vps-network <container> <action> [value]", "Manage PhoenixHost network"),
+            ("&vps-processes <container>", "List PhoenixHost processes"),
+            ("&vps-logs <container> [lines]", "Show PhoenixHost system logs")
         ]
 
         admin_commands_text = "\n".join([f"**{cmd}** - {desc}" for cmd, desc in admin_commands])
@@ -2097,9 +2097,9 @@ async def show_help(ctx):
         embed = create_embed("📚 PhoenixHost Command Help - Main Admin Commands", "PhoenixHost VPS Manager Commands:", 0x1a1a1a)
 
         main_admin_commands = [
-            ("!admin-add @user", "Promote to PhoenixHost admin"),
-            ("!admin-remove @user", "Remove PhoenixHost admin"),
-            ("!admin-list", "View all PhoenixHost admins")
+            ("&admin-add @user", "Promote to PhoenixHost admin"),
+            ("&admin-remove @user", "Remove PhoenixHost admin"),
+            ("&admin-list", "View all PhoenixHost admins")
         ]
 
         main_admin_commands_text = "\n".join([f"**{cmd}** - {desc}" for cmd, desc in main_admin_commands])
