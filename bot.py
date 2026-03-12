@@ -30,7 +30,7 @@ logging.basicConfig(
         logging.StreamHandler()
     ]
 )
-logger = logging.getLogger('PhoenixHost_vps_bot')
+logger = logging.getLogger('VorzaNodes_vps_bot')
 
 # Check if lxc command is available
 if not shutil.which("lxc"):
@@ -57,17 +57,17 @@ def truncate_text(text, max_length=1024):
         return text
     return text[:max_length-3] + "..."
 
-# Embed creation functions with black theme and PhoenixHost branding
+# Embed creation functions with black theme and VorzaNodes branding
 def create_embed(title, description="", color=0x1a1a1a):
-    """Create a dark-themed embed with proper field length handling and PhoenixHost branding"""
+    """Create a dark-themed embed with proper field length handling and VorzaNodes branding"""
     embed = discord.Embed(
-        title=truncate_text(f"⭐ PhoenixHost - {title}", 256),
+        title=truncate_text(f"⭐ VorzaNodes - {title}", 256),
         description=truncate_text(description, 4096),
         color=color
     )
 
     embed.set_thumbnail(url="https://cdn.discordapp.com/attachments/1420305967135854632/1437813133136625704/OEGVhn6nQzG_LobPLTHCFA.webp?ex=6917e714&is=69169594&hm=ce05d81dcd7962da944b2ae83fc2a5acb36afe374e8b6558aaa283e608d614ed")
-    embed.set_footer(text=f"PhoenixHost VPS Manager • {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+    embed.set_footer(text=f"VorzaNodes VPS Manager • {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
                     icon_url="https://cdn.discordapp.com/attachments/1420305967135854632/1437813133136625704/OEGVhn6nQzG_LobPLTHCFA.webp?ex=6917e714&is=69169594&hm=ce05d81dcd7962da944b2ae83fc2a5acb36afe374e8b6558aaa283e608d614ed")
 
     return embed
@@ -132,7 +132,7 @@ def is_admin():
         if user_id == str(MAIN_ADMIN_ID) or user_id in admin_data.get("admins", []):
             return True
         # Custom error handling moved to on_command_error for better UX
-        raise commands.CheckFailure(f"You need admin permissions to use this command. Contact PhoenixHost support.")
+        raise commands.CheckFailure(f"You need admin permissions to use this command. Contact VorzaNodes support.")
     return commands.check(predicate)
 
 def is_main_admin():
@@ -176,23 +176,23 @@ async def get_or_create_vps_role(guild):
         if role:
             return role
     
-    role = discord.utils.get(guild.roles, name="PhoenixHost VPS User")
+    role = discord.utils.get(guild.roles, name="VorzaNodes VPS User")
     if role:
         VPS_USER_ROLE_ID = role.id
         return role
     
     try:
         role = await guild.create_role(
-            name="PhoenixHost VPS User",
+            name="VorzaNodes VPS User",
             color=discord.Color.dark_purple(),
-            reason="PhoenixHost VPS User role for bot management",
+            reason="VorzaNodes VPS User role for bot management",
             permissions=discord.Permissions.none()
         )
         VPS_USER_ROLE_ID = role.id
-        logger.info(f"Created PhoenixHost VPS User role: {role.name} (ID: {role.id})")
+        logger.info(f"Created VorzaNodes VPS User role: {role.name} (ID: {role.id})")
         return role
     except Exception as e:
-        logger.error(f"Failed to create PhoenixHost VPS User role: {e}")
+        logger.error(f"Failed to create VorzaNodes VPS User role: {e}")
         return None
 
 # Host CPU monitoring function
@@ -402,13 +402,13 @@ async def vps_monitor():
                                 vps['suspension_history'].append({
                                     'time': datetime.now().isoformat(),
                                     'reason': reason,
-                                    'by': 'PhoenixHost Auto-System'
+                                    'by': 'VorzaNodes Auto-System'
                                 })
                                 save_data()
                                 # DM owner
                                 try:
                                     owner = await bot.fetch_user(int(user_id))
-                                    embed = create_warning_embed("🚨 VPS Auto-Suspended", f"Your VPS `{container}` has been automatically suspended due to high resource usage.\n\n**Reason:** {reason}\n\nContact PhoenixHost admin to unsuspend and address the issue.")
+                                    embed = create_warning_embed("🚨 VPS Auto-Suspended", f"Your VPS `{container}` has been automatically suspended due to high resource usage.\n\n**Reason:** {reason}\n\nContact VorzaNodes admin to unsuspend and address the issue.")
                                     await owner.send(embed=embed)
                                 except Exception as dm_e:
                                     logger.error(f"Failed to DM owner {user_id}: {dm_e}")
@@ -423,9 +423,9 @@ async def vps_monitor():
 @bot.event
 async def on_ready():
     logger.info(f'{bot.user} has connected to Discord!')
-    await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.watching, name="PhoenixHost VPS Manager"))
+    await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.watching, name="VorzaNodes VPS Manager"))
     bot.loop.create_task(vps_monitor())
-    logger.info("PhoenixHost Bot is ready! VPS monitoring started.")
+    logger.info("VorzaNodes Bot is ready! VPS monitoring started.")
 
 @bot.event
 async def on_command_error(ctx, error):
@@ -437,21 +437,21 @@ async def on_command_error(ctx, error):
         await ctx.send(embed=create_error_embed("Invalid Argument", "Please check your input and try again."))
     elif isinstance(error, commands.CheckFailure):
         # More user-friendly error without generic message
-        error_msg = str(error) if str(error) != "Admin required" else "You need admin permissions for this command. Contact PhoenixHost support."
+        error_msg = str(error) if str(error) != "Admin required" else "You need admin permissions for this command. Contact VorzaNodes support."
         await ctx.send(embed=create_error_embed("Access Denied", error_msg))
     elif isinstance(error, discord.NotFound):
         # Handle 404 Not Found errors
         await ctx.send(embed=create_error_embed("Error", "The requested resource was not found. Please try again."))
     else:
         logger.error(f"Command error: {error}")
-        await ctx.send(embed=create_error_embed("System Error", "An unexpected error occurred. PhoenixHost support has been notified."))
+        await ctx.send(embed=create_error_embed("System Error", "An unexpected error occurred. VorzaNodes support has been notified."))
 
 # Bot commands
 @bot.command(name='ping')
 async def ping(ctx):
     """Check bot latency"""
     latency = round(bot.latency * 1000)
-    embed = create_success_embed("Pong!", f"PhoenixHost Bot latency: {latency}ms")
+    embed = create_success_embed("Pong!", f"VorzaNodes Bot latency: {latency}ms")
     await ctx.send(embed=embed)
 
 @bot.command(name='uptime')
@@ -467,9 +467,9 @@ async def my_vps(ctx):
     user_id = str(ctx.author.id)
     vps_list = vps_data.get(user_id, [])
     if not vps_list:
-        await ctx.send(embed=create_embed("No VPS Found", "You don't have any PhoenixHost VPS. Contact an admin to create one.", 0xff3366))
+        await ctx.send(embed=create_embed("No VPS Found", "You don't have any VorzaNodes VPS. Contact an admin to create one.", 0xff3366))
         return
-    embed = create_info_embed("My PhoenixHost VPS", "")
+    embed = create_info_embed("My VorzaNodes VPS", "")
     text = []
     for i, vps in enumerate(vps_list):
         status = vps.get('status', 'unknown').upper()
@@ -487,7 +487,7 @@ async def lxc_list(ctx):
     """List all LXC containers"""
     try:
         result = await execute_lxc("lxc list")
-        embed = create_info_embed("PhoenixHost LXC Containers List", result)
+        embed = create_info_embed("VorzaNodes LXC Containers List", result)
         await ctx.send(embed=embed)
     except Exception as e:
         await ctx.send(embed=create_error_embed("Error", str(e)))
@@ -505,10 +505,10 @@ async def create_vps(ctx, ram: int, cpu: int, disk: int, user: discord.Member):
         vps_data[user_id] = []
 
     vps_count = len(vps_data[user_id]) + 1
-    container_name = f"PhoenixHost-vps-{user_id}-{vps_count}"
+    container_name = f"VorzaNodes-vps-{user_id}-{vps_count}"
     ram_mb = ram * 1024
 
-    await ctx.send(embed=create_info_embed("Creating PhoenixHost VPS", f"Deploying VPS for {user.mention}..."))
+    await ctx.send(embed=create_info_embed("Creating VorzaNodes VPS", f"Deploying VPS for {user.mention}..."))
 
     try:
         # Fixed: Use init for config before start
@@ -542,12 +542,12 @@ async def create_vps(ctx, ram: int, cpu: int, disk: int, user: discord.Member):
             vps_role = await get_or_create_vps_role(ctx.guild)
             if vps_role:
                 try:
-                    await user.add_roles(vps_role, reason="PhoenixHost VPS ownership granted")
+                    await user.add_roles(vps_role, reason="VorzaNodes VPS ownership granted")
                 except discord.Forbidden:
-                    logger.warning(f"Failed to assign PhoenixHost VPS role to {user.name}")
+                    logger.warning(f"Failed to assign VorzaNodes VPS role to {user.name}")
 
         # Create success embed for channel
-        embed = create_success_embed("PhoenixHost VPS Created Successfully")
+        embed = create_success_embed("VorzaNodes VPS Created Successfully")
         add_field(embed, "Owner", user.mention, True)
         add_field(embed, "VPS ID", f"#{vps_count}", True)
         add_field(embed, "Container", f"`{container_name}`", True)
@@ -556,10 +556,10 @@ async def create_vps(ctx, ram: int, cpu: int, disk: int, user: discord.Member):
 
         # Send comprehensive DM to user
         try:
-            dm_embed = create_success_embed("PhoenixHost VPS Created!", f"Your VPS has been successfully deployed by an admin!")
+            dm_embed = create_success_embed("VorzaNodes VPS Created!", f"Your VPS has been successfully deployed by an admin!")
             add_field(dm_embed, "VPS Details", f"**VPS ID:** #{vps_count}\n**Container Name:** `{container_name}`\n**Configuration:** {config_str}\n**Status:** Running\n**Created:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", False)
-            add_field(dm_embed, "Management", "• Use `!manage` to start/stop/reinstall your PhoenixHost VPS\n• Use `!manage` → SSH for terminal access\n• Contact PhoenixHost admin for upgrades or issues", False)
-            add_field(dm_embed, "Important Notes", "• Full root access via SSH\n• Ubuntu 22.04 pre-installed\n• Back up your data regularly with PhoenixHost tools", False)
+            add_field(dm_embed, "Management", "• Use `!manage` to start/stop/reinstall your VorzaNodes VPS\n• Use `!manage` → SSH for terminal access\n• Contact VorzaNodes admin for upgrades or issues", False)
+            add_field(dm_embed, "Important Notes", "• Full root access via SSH\n• Ubuntu 22.04 pre-installed\n• Back up your data regularly with VorzaNodes tools", False)
             await user.send(embed=dm_embed)
         except discord.Forbidden:
             await ctx.send(embed=create_info_embed("Notification Failed", f"Couldn't send DM to {user.mention}. Please ensure DMs are enabled."))
@@ -580,15 +580,15 @@ class ManageView(discord.ui.View):
         if len(vps_list) > 1:
             options = [
                 discord.SelectOption(
-                    label=f"PhoenixHost VPS {i+1} ({v.get('config', 'Custom')})",
+                    label=f"VorzaNodes VPS {i+1} ({v.get('config', 'Custom')})",
                     description=f"Status: {v.get('status', 'unknown')}",
                     value=str(i)
                 ) for i, v in enumerate(vps_list)
             ]
-            self.select = discord.ui.Select(placeholder="Select a PhoenixHost VPS to manage", options=options)
+            self.select = discord.ui.Select(placeholder="Select a VorzaNodes VPS to manage", options=options)
             self.select.callback = self.select_vps
             self.add_item(self.select)
-            self.initial_embed = create_embed("PhoenixHost VPS Management", "Select a VPS from the dropdown menu below.", 0x1a1a1a)
+            self.initial_embed = create_embed("VorzaNodes VPS Management", "Select a VPS from the dropdown menu below.", 0x1a1a1a)
             add_field(self.initial_embed, "Available VPS", "\n".join([f"**VPS {i+1}:** `{v['container_name']}` - Status: `{v.get('status', 'unknown').upper()}`" for i, v in enumerate(vps_list)]), False)
         else:
             self.selected_index = 0
@@ -627,7 +627,7 @@ class ManageView(discord.ui.View):
                 owner_text = f"\n**Owner ID:** {self.owner_id}"
 
         embed = create_embed(
-            f"PhoenixHost VPS Management - VPS {index + 1}",
+            f"VorzaNodes VPS Management - VPS {index + 1}",
             f"Managing container: `{container_name}`{owner_text}",
             status_color
         )
@@ -641,12 +641,12 @@ class ManageView(discord.ui.View):
         add_field(embed, "📊 Allocated Resources", resource_info, False)
 
         if suspended:
-            add_field(embed, "⚠️ Suspended", "This PhoenixHost VPS is suspended. Contact an admin to unsuspend.", False)
+            add_field(embed, "⚠️ Suspended", "This VorzaNodes VPS is suspended. Contact an admin to unsuspend.", False)
 
         live_stats = f"**CPU Usage:** {cpu_usage}\n**Memory:** {memory_usage}\n**Disk:** {disk_usage}"
         add_field(embed, "📈 Live Usage", live_stats, False)
 
-        add_field(embed, "🎮 Controls", "Use the buttons below to manage your PhoenixHost VPS", False)
+        add_field(embed, "🎮 Controls", "Use the buttons below to manage your VorzaNodes VPS", False)
 
         return embed
 
@@ -672,7 +672,7 @@ class ManageView(discord.ui.View):
 
     async def select_vps(self, interaction: discord.Interaction):
         if str(interaction.user.id) != self.user_id and not self.is_admin:
-            await interaction.response.send_message(embed=create_error_embed("Access Denied", "This is not your PhoenixHost VPS!"), ephemeral=True)
+            await interaction.response.send_message(embed=create_error_embed("Access Denied", "This is not your VorzaNodes VPS!"), ephemeral=True)
             return
         self.selected_index = int(self.select.values[0])
         new_embed = await self.create_vps_embed(self.selected_index)
@@ -682,7 +682,7 @@ class ManageView(discord.ui.View):
 
     async def action_callback(self, interaction: discord.Interaction, action: str):
         if str(interaction.user.id) != self.user_id and not self.is_admin:
-            await interaction.response.send_message(embed=create_error_embed("Access Denied", "This is not your PhoenixHost VPS!"), ephemeral=True)
+            await interaction.response.send_message(embed=create_error_embed("Access Denied", "This is not your VorzaNodes VPS!"), ephemeral=True)
             return
 
         if self.is_shared:
@@ -692,7 +692,7 @@ class ManageView(discord.ui.View):
         
         suspended = vps.get('suspended', False)
         if suspended and not self.is_admin and action != 'stats':
-            await interaction.response.send_message(embed=create_error_embed("Access Denied", "This PhoenixHost VPS is suspended. Contact an admin to unsuspend."), ephemeral=True)
+            await interaction.response.send_message(embed=create_error_embed("Access Denied", "This VorzaNodes VPS is suspended. Contact an admin to unsuspend."), ephemeral=True)
             return
         
         container_name = vps["container_name"]
@@ -702,7 +702,7 @@ class ManageView(discord.ui.View):
             cpu_usage = await get_container_cpu(container_name)
             memory_usage = await get_container_memory(container_name)
             disk_usage = await get_container_disk(container_name)
-            stats_embed = create_info_embed("📈 PhoenixHost Live Statistics", f"Real-time stats for `{container_name}`")
+            stats_embed = create_info_embed("📈 VorzaNodes Live Statistics", f"Real-time stats for `{container_name}`")
             add_field(stats_embed, "Status", f"`{status.upper()}`", True)
             add_field(stats_embed, "CPU", cpu_usage, True)
             add_field(stats_embed, "Memory", memory_usage, True)
@@ -712,13 +712,13 @@ class ManageView(discord.ui.View):
 
         if action == 'reinstall':
             if self.is_shared or self.is_admin:
-                await interaction.response.send_message(embed=create_error_embed("Access Denied", "Only the PhoenixHost VPS owner can reinstall!"), ephemeral=True)
+                await interaction.response.send_message(embed=create_error_embed("Access Denied", "Only the VorzaNodes VPS owner can reinstall!"), ephemeral=True)
                 return
             if suspended:
-                await interaction.response.send_message(embed=create_error_embed("Cannot Reinstall", "Unsuspend the PhoenixHost VPS first."), ephemeral=True)
+                await interaction.response.send_message(embed=create_error_embed("Cannot Reinstall", "Unsuspend the VorzaNodes VPS first."), ephemeral=True)
                 return
 
-            confirm_embed = create_warning_embed("PhoenixHost Reinstall Warning",
+            confirm_embed = create_warning_embed("VorzaNodes Reinstall Warning",
                 f"⚠️ **WARNING:** This will erase all data on VPS `{container_name}` and reinstall Ubuntu 22.04.\n\n"
                 f"This action cannot be undone. Continue?")
 
@@ -740,7 +740,7 @@ class ManageView(discord.ui.View):
                         await execute_lxc(f"lxc delete {self.container_name} --force")
 
                         # Recreate with original specifications - Fixed init + start
-                        await interaction.followup.send(embed=create_info_embed("Recreating Container", f"Creating new PhoenixHost container `{self.container_name}`..."), ephemeral=True)
+                        await interaction.followup.send(embed=create_info_embed("Recreating Container", f"Creating new VorzaNodes container `{self.container_name}`..."), ephemeral=True)
                         original_ram = self.vps["ram"]
                         original_cpu = self.vps["cpu"]
                         original_storage = self.vps["storage"]
@@ -760,7 +760,7 @@ class ManageView(discord.ui.View):
                         config_str = f"{ram_gb}GB RAM / {original_cpu} CPU / {storage_gb}GB Disk"
                         self.vps["config"] = config_str
                         save_data()
-                        await interaction.followup.send(embed=create_success_embed("Reinstall Complete", f"PhoenixHost VPS `{self.container_name}` has been successfully reinstalled!"), ephemeral=True)
+                        await interaction.followup.send(embed=create_success_embed("Reinstall Complete", f"VorzaNodes VPS `{self.container_name}` has been successfully reinstalled!"), ephemeral=True)
 
                         # Edit the original message if possible, but since ephemeral, send updated embed as followup
                         new_embed = await self.parent_view.create_vps_embed(self.parent_view.selected_index)
@@ -785,7 +785,7 @@ class ManageView(discord.ui.View):
                 await execute_lxc(f"lxc start {container_name}")
                 vps["status"] = "running"
                 save_data()
-                await interaction.followup.send(embed=create_success_embed("VPS Started", f"PhoenixHost VPS `{container_name}` is now running!"), ephemeral=True)
+                await interaction.followup.send(embed=create_success_embed("VPS Started", f"VorzaNodes VPS `{container_name}` is now running!"), ephemeral=True)
                 new_embed = await self.create_vps_embed(self.selected_index)
                 await interaction.message.edit(embed=new_embed, view=self)
             except Exception as e:
@@ -800,7 +800,7 @@ class ManageView(discord.ui.View):
                 await execute_lxc(f"lxc stop {container_name}", timeout=120)
                 vps["status"] = "stopped"
                 save_data()
-                await interaction.followup.send(embed=create_success_embed("VPS Stopped", f"PhoenixHost VPS `{container_name}` has been stopped!"), ephemeral=True)
+                await interaction.followup.send(embed=create_success_embed("VPS Stopped", f"VorzaNodes VPS `{container_name}` has been stopped!"), ephemeral=True)
                 new_embed = await self.create_vps_embed(self.selected_index)
                 await interaction.message.edit(embed=new_embed, view=self)
             except Exception as e:
@@ -808,9 +808,9 @@ class ManageView(discord.ui.View):
 
         elif action == 'tmate':
             if suspended:
-                await interaction.response.send_message(embed=create_error_embed("Access Denied", "Cannot access suspended PhoenixHost VPS."), ephemeral=True)
+                await interaction.response.send_message(embed=create_error_embed("Access Denied", "Cannot access suspended VorzaNodes VPS."), ephemeral=True)
                 return
-            await interaction.response.send_message(embed=create_info_embed("SSH Access", "Generating PhoenixHost SSH connection..."), ephemeral=True)
+            await interaction.response.send_message(embed=create_info_embed("SSH Access", "Generating VorzaNodes SSH connection..."), ephemeral=True)
 
             try:
                 # Check if tmate exists
@@ -825,10 +825,10 @@ class ManageView(discord.ui.View):
                     await interaction.followup.send(embed=create_info_embed("Installing SSH", "Installing tmate..."), ephemeral=True)
                     await execute_lxc(f"lxc exec {container_name} -- sudo apt-get update -y")
                     await execute_lxc(f"lxc exec {container_name} -- sudo apt-get install tmate -y")
-                    await interaction.followup.send(embed=create_success_embed("Installed", "PhoenixHost SSH service installed!"), ephemeral=True)
+                    await interaction.followup.send(embed=create_success_embed("Installed", "VorzaNodes SSH service installed!"), ephemeral=True)
 
                 # Start tmate with unique session name using timestamp
-                session_name = f"PhoenixHost-session-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+                session_name = f"VorzaNodes-session-{datetime.now().strftime('%Y%m%d%H%M%S')}"
                 await execute_lxc(f"lxc exec {container_name} -- tmate -S /tmp/{session_name}.sock new-session -d")
                 await asyncio.sleep(3)
 
@@ -843,14 +843,14 @@ class ManageView(discord.ui.View):
 
                 if ssh_url:
                     try:
-                        ssh_embed = create_embed("🔑 PhoenixHost SSH Access", f"SSH connection for VPS `{container_name}`:", 0x00ff88)
+                        ssh_embed = create_embed("🔑 VorzaNodes SSH Access", f"SSH connection for VPS `{container_name}`:", 0x00ff88)
                         add_field(ssh_embed, "Command", f"```{ssh_url}```", False)
                         add_field(ssh_embed, "⚠️ Security", "This link is temporary. Do not share it.", False)
                         add_field(ssh_embed, "📝 Session", f"Session ID: {session_name}", False)
                         await interaction.user.send(embed=ssh_embed)
-                        await interaction.followup.send(embed=create_success_embed("SSH Sent", f"Check your DMs for PhoenixHost SSH link! Session: {session_name}"), ephemeral=True)
+                        await interaction.followup.send(embed=create_success_embed("SSH Sent", f"Check your DMs for VorzaNodes SSH link! Session: {session_name}"), ephemeral=True)
                     except discord.Forbidden:
-                        await interaction.followup.send(embed=create_error_embed("DM Failed", "Enable DMs to receive PhoenixHost SSH link!"), ephemeral=True)
+                        await interaction.followup.send(embed=create_error_embed("DM Failed", "Enable DMs to receive VorzaNodes SSH link!"), ephemeral=True)
                 else:
                     error_msg = stderr.decode().strip() if stderr else "Unknown error"
                     await interaction.followup.send(embed=create_error_embed("SSH Failed", error_msg), ephemeral=True)
@@ -859,31 +859,31 @@ class ManageView(discord.ui.View):
 
 @bot.command(name='manage')
 async def manage_vps(ctx, user: discord.Member = None):
-    """Manage your PhoenixHost VPS or another user's VPS (Admin only)"""
+    """Manage your VorzaNodes VPS or another user's VPS (Admin only)"""
     # Check if user is trying to manage someone else's VPS
     if user:
         # Only admins can manage other users' VPS
         user_id_check = str(ctx.author.id)
         if user_id_check != str(MAIN_ADMIN_ID) and user_id_check not in admin_data.get("admins", []):
-            await ctx.send(embed=create_error_embed("Access Denied", "Only PhoenixHost admins can manage other users' VPS."))
+            await ctx.send(embed=create_error_embed("Access Denied", "Only VorzaNodes admins can manage other users' VPS."))
             return
         
         user_id = str(user.id)
         vps_list = vps_data.get(user_id, [])
         if not vps_list:
-            await ctx.send(embed=create_error_embed("No VPS Found", f"{user.mention} doesn't have any PhoenixHost VPS."))
+            await ctx.send(embed=create_error_embed("No VPS Found", f"{user.mention} doesn't have any VorzaNodes VPS."))
             return
         
         # Create admin view for managing another user's VPS
         view = ManageView(str(ctx.author.id), vps_list, is_admin=True, owner_id=user_id)
-        await ctx.send(embed=create_info_embed(f"Managing {user.name}'s PhoenixHost VPS", f"Managing VPS for {user.mention}"), view=view)
+        await ctx.send(embed=create_info_embed(f"Managing {user.name}'s VorzaNodes VPS", f"Managing VPS for {user.mention}"), view=view)
     else:
         # User managing their own VPS
         user_id = str(ctx.author.id)
         vps_list = vps_data.get(user_id, [])
         if not vps_list:
-            embed = create_embed("No VPS Found", "You don't have any PhoenixHost VPS. Contact an admin to create one.", 0xff3366)
-            add_field(embed, "Quick Actions", "• `!manage` - Manage VPS\n• Contact PhoenixHost admin for VPS creation", False)
+            embed = create_embed("No VPS Found", "You don't have any VorzaNodes VPS. Contact an admin to create one.", 0xff3366)
+            add_field(embed, "Quick Actions", "• `!manage` - Manage VPS\n• Contact VorzaNodes admin for VPS creation", False)
             await ctx.send(embed=embed)
             return
         view = ManageView(user_id, vps_list)
@@ -893,7 +893,7 @@ async def manage_vps(ctx, user: discord.Member = None):
 @bot.command(name='list-all')
 @is_admin()
 async def list_all_vps(ctx):
-    """List all PhoenixHost VPS and user information (Admin only)"""
+    """List all VorzaNodes VPS and user information (Admin only)"""
     total_vps = 0
     total_users = len(vps_data)
     running_vps = 0
@@ -917,7 +917,7 @@ async def list_all_vps(ctx):
             suspended_vps += user_suspended
             
             # User summary
-            user_summary.append(f"**{user.name}** ({user.mention}) - {user_vps_count} PhoenixHost VPS ({user_running} running, {user_suspended} suspended)")
+            user_summary.append(f"**{user.name}** ({user.mention}) - {user_vps_count} VorzaNodes VPS ({user_running} running, {user_suspended} suspended)")
             
             # Individual VPS details
             for i, vps in enumerate(vps_list):
@@ -928,19 +928,19 @@ async def list_all_vps(ctx):
                 vps_info.append(f"{status_emoji} **{user.name}** - VPS {i+1}: `{vps['container_name']}` - {vps.get('config', 'Custom')} - {status_text}")
                 
         except discord.NotFound:
-            vps_info.append(f"❓ Unknown User ({user_id}) - {len(vps_list)} PhoenixHost VPS")
+            vps_info.append(f"❓ Unknown User ({user_id}) - {len(vps_list)} VorzaNodes VPS")
     
     # Create multiple embeds if needed to avoid character limit
     embeds = []
     
     # First embed with overview
-    embed = create_embed("All PhoenixHost VPS Information", "Complete overview of all PhoenixHost VPS deployments and user statistics", 0x1a1a1a)
+    embed = create_embed("All VorzaNodes VPS Information", "Complete overview of all VorzaNodes VPS deployments and user statistics", 0x1a1a1a)
     add_field(embed, "System Overview", f"**Total Users:** {total_users}\n**Total VPS:** {total_vps}\n**Running:** {running_vps}\n**Stopped:** {stopped_vps}\n**Suspended:** {suspended_vps}", False)
     embeds.append(embed)
     
     # User summary embed
     if user_summary:
-        embed = create_embed("PhoenixHost User Summary", f"Summary of all users and their PhoenixHost VPS", 0x1a1a1a)
+        embed = create_embed("VorzaNodes User Summary", f"Summary of all users and their VorzaNodes VPS", 0x1a1a1a)
         # Split user summary into chunks to avoid character limit
         for i in range(0, len(user_summary), 10):
             chunk = user_summary[i:i+10]
@@ -956,7 +956,7 @@ async def list_all_vps(ctx):
         # Split VPS info into chunks to avoid character limit
         for i in range(0, len(vps_info), 15):
             chunk = vps_info[i:i+15]
-            embed = create_embed(f"PhoenixHost VPS Details ({i+1}-{min(i+15, len(vps_info))})", "List of all PhoenixHost VPS deployments", 0x1a1a1a)
+            embed = create_embed(f"VorzaNodes VPS Details ({i+1}-{min(i+15, len(vps_info))})", "List of all VorzaNodes VPS deployments", 0x1a1a1a)
             add_field(embed, "VPS List", "\n".join(chunk), False)
             embeds.append(embed)
     
@@ -966,15 +966,15 @@ async def list_all_vps(ctx):
 
 @bot.command(name='manage-shared')
 async def manage_shared_vps(ctx, owner: discord.Member, vps_number: int):
-    """Manage a shared PhoenixHost VPS"""
+    """Manage a shared VorzaNodes VPS"""
     owner_id = str(owner.id)
     user_id = str(ctx.author.id)
     if owner_id not in vps_data or vps_number < 1 or vps_number > len(vps_data[owner_id]):
-        await ctx.send(embed=create_error_embed("Invalid VPS", "Invalid VPS number or owner doesn't have a PhoenixHost VPS."))
+        await ctx.send(embed=create_error_embed("Invalid VPS", "Invalid VPS number or owner doesn't have a VorzaNodes VPS."))
         return
     vps = vps_data[owner_id][vps_number - 1]
     if user_id not in vps.get("shared_with", []):
-        await ctx.send(embed=create_error_embed("Access Denied", "You do not have access to this PhoenixHost VPS."))
+        await ctx.send(embed=create_error_embed("Access Denied", "You do not have access to this VorzaNodes VPS."))
         return
     view = ManageView(user_id, [vps], is_shared=True, owner_id=owner_id)
     embed = await view.get_initial_embed()
@@ -982,11 +982,11 @@ async def manage_shared_vps(ctx, owner: discord.Member, vps_number: int):
 
 @bot.command(name='share-user')
 async def share_user(ctx, shared_user: discord.Member, vps_number: int):
-    """Share PhoenixHost VPS access with another user"""
+    """Share VorzaNodes VPS access with another user"""
     user_id = str(ctx.author.id)
     shared_user_id = str(shared_user.id)
     if user_id not in vps_data or vps_number < 1 or vps_number > len(vps_data[user_id]):
-        await ctx.send(embed=create_error_embed("Invalid VPS", "Invalid VPS number or you don't have a PhoenixHost VPS."))
+        await ctx.send(embed=create_error_embed("Invalid VPS", "Invalid VPS number or you don't have a VorzaNodes VPS."))
         return
     vps = vps_data[user_id][vps_number - 1]
 
@@ -994,23 +994,23 @@ async def share_user(ctx, shared_user: discord.Member, vps_number: int):
         vps["shared_with"] = []
 
     if shared_user_id in vps["shared_with"]:
-        await ctx.send(embed=create_error_embed("Already Shared", f"{shared_user.mention} already has access to this PhoenixHost VPS!"))
+        await ctx.send(embed=create_error_embed("Already Shared", f"{shared_user.mention} already has access to this VorzaNodes VPS!"))
         return
     vps["shared_with"].append(shared_user_id)
     save_data()
-    await ctx.send(embed=create_success_embed("VPS Shared", f"PhoenixHost VPS #{vps_number} shared with {shared_user.mention}!"))
+    await ctx.send(embed=create_success_embed("VPS Shared", f"VorzaNodes VPS #{vps_number} shared with {shared_user.mention}!"))
     try:
-        await shared_user.send(embed=create_embed("PhoenixHost VPS Access Granted", f"You have access to VPS #{vps_number} from {ctx.author.mention}. Use `!manage-shared {ctx.author.mention} {vps_number}`", 0x00ff88))
+        await shared_user.send(embed=create_embed("VorzaNodes VPS Access Granted", f"You have access to VPS #{vps_number} from {ctx.author.mention}. Use `!manage-shared {ctx.author.mention} {vps_number}`", 0x00ff88))
     except discord.Forbidden:
         await ctx.send(embed=create_info_embed("Notification Failed", f"Could not DM {shared_user.mention}"))
 
 @bot.command(name='share-ruser')
 async def revoke_share(ctx, shared_user: discord.Member, vps_number: int):
-    """Revoke shared PhoenixHost VPS access"""
+    """Revoke shared VorzaNodes VPS access"""
     user_id = str(ctx.author.id)
     shared_user_id = str(shared_user.id)
     if user_id not in vps_data or vps_number < 1 or vps_number > len(vps_data[user_id]):
-        await ctx.send(embed=create_error_embed("Invalid VPS", "Invalid VPS number or you don't have a PhoenixHost VPS."))
+        await ctx.send(embed=create_error_embed("Invalid VPS", "Invalid VPS number or you don't have a VorzaNodes VPS."))
         return
     vps = vps_data[user_id][vps_number - 1]
 
@@ -1018,28 +1018,28 @@ async def revoke_share(ctx, shared_user: discord.Member, vps_number: int):
         vps["shared_with"] = []
 
     if shared_user_id not in vps["shared_with"]:
-        await ctx.send(embed=create_error_embed("Not Shared", f"{shared_user.mention} doesn't have access to this PhoenixHost VPS!"))
+        await ctx.send(embed=create_error_embed("Not Shared", f"{shared_user.mention} doesn't have access to this VorzaNodes VPS!"))
         return
     vps["shared_with"].remove(shared_user_id)
     save_data()
-    await ctx.send(embed=create_success_embed("Access Revoked", f"Access to PhoenixHost VPS #{vps_number} revoked from {shared_user.mention}!"))
+    await ctx.send(embed=create_success_embed("Access Revoked", f"Access to VorzaNodes VPS #{vps_number} revoked from {shared_user.mention}!"))
     try:
-        await shared_user.send(embed=create_embed("PhoenixHost VPS Access Revoked", f"Your access to VPS #{vps_number} by {ctx.author.mention} has been revoked.", 0xff3366))
+        await shared_user.send(embed=create_embed("VorzaNodes VPS Access Revoked", f"Your access to VPS #{vps_number} by {ctx.author.mention} has been revoked.", 0xff3366))
     except discord.Forbidden:
         await ctx.send(embed=create_info_embed("Notification Failed", f"Could not DM {shared_user.mention}"))
 
 @bot.command(name='delete-vps')
 @is_admin()
 async def delete_vps(ctx, user: discord.Member, vps_number: int, *, reason: str = "No reason"):
-    """Delete a user's PhoenixHost VPS (Admin only)"""
+    """Delete a user's VorzaNodes VPS (Admin only)"""
     user_id = str(user.id)
     if user_id not in vps_data or vps_number < 1 or vps_number > len(vps_data[user_id]):
-        await ctx.send(embed=create_error_embed("Invalid VPS", "Invalid VPS number or user doesn't have a PhoenixHost VPS."))
+        await ctx.send(embed=create_error_embed("Invalid VPS", "Invalid VPS number or user doesn't have a VorzaNodes VPS."))
         return
     vps = vps_data[user_id][vps_number - 1]
     container_name = vps["container_name"]
 
-    await ctx.send(embed=create_info_embed("Deleting PhoenixHost VPS", f"Removing VPS #{vps_number}..."))
+    await ctx.send(embed=create_info_embed("Deleting VorzaNodes VPS", f"Removing VPS #{vps_number}..."))
 
     try:
         await execute_lxc(f"lxc delete {container_name} --force")
@@ -1051,12 +1051,12 @@ async def delete_vps(ctx, user: discord.Member, vps_number: int, *, reason: str 
                 vps_role = await get_or_create_vps_role(ctx.guild)
                 if vps_role and vps_role in user.roles:
                     try:
-                        await user.remove_roles(vps_role, reason="No PhoenixHost VPS ownership")
+                        await user.remove_roles(vps_role, reason="No VorzaNodes VPS ownership")
                     except discord.Forbidden:
-                        logger.warning(f"Failed to remove PhoenixHost VPS role from {user.name}")
+                        logger.warning(f"Failed to remove VorzaNodes VPS role from {user.name}")
         save_data()
 
-        embed = create_success_embed("PhoenixHost VPS Deleted Successfully")
+        embed = create_success_embed("VorzaNodes VPS Deleted Successfully")
         add_field(embed, "Owner", user.mention, True)
         add_field(embed, "VPS ID", f"#{vps_number}", True)
         add_field(embed, "Container", f"`{container_name}`", True)
@@ -1069,7 +1069,7 @@ async def delete_vps(ctx, user: discord.Member, vps_number: int, *, reason: str 
 @bot.command(name='add-resources')
 @is_admin()
 async def add_resources(ctx, vps_id: str, ram: int = None, cpu: int = None, disk: int = None):
-    """Add resources to a PhoenixHost VPS (Admin only)"""
+    """Add resources to a VorzaNodes VPS (Admin only)"""
     if ram is None and cpu is None and disk is None:
         await ctx.send(embed=create_error_embed("Missing Parameters", "Please specify at least one resource to add (ram, cpu, or disk)"))
         return
@@ -1090,12 +1090,12 @@ async def add_resources(ctx, vps_id: str, ram: int = None, cpu: int = None, disk
             break
     
     if not found_vps:
-        await ctx.send(embed=create_error_embed("VPS Not Found", f"No PhoenixHost VPS found with ID: `{vps_id}`"))
+        await ctx.send(embed=create_error_embed("VPS Not Found", f"No VorzaNodes VPS found with ID: `{vps_id}`"))
         return
     
     was_running = found_vps.get('status') == 'running' and not found_vps.get('suspended', False)
     if was_running:
-        await ctx.send(embed=create_info_embed("Stopping VPS", f"Stopping PhoenixHost VPS `{vps_id}` to apply resource changes..."))
+        await ctx.send(embed=create_info_embed("Stopping VPS", f"Stopping VorzaNodes VPS `{vps_id}` to apply resource changes..."))
         try:
             await execute_lxc(f"lxc stop {vps_id}")
             found_vps['status'] = 'stopped'
@@ -1150,7 +1150,7 @@ async def add_resources(ctx, vps_id: str, ram: int = None, cpu: int = None, disk
             found_vps['status'] = 'running'
             save_data()
         
-        embed = create_success_embed("Resources Added", f"Successfully added resources to PhoenixHost VPS `{vps_id}`")
+        embed = create_success_embed("Resources Added", f"Successfully added resources to VorzaNodes VPS `{vps_id}`")
         add_field(embed, "Changes Applied", "\n".join(changes), False)
         await ctx.send(embed=embed)
         
@@ -1160,14 +1160,14 @@ async def add_resources(ctx, vps_id: str, ram: int = None, cpu: int = None, disk
 @bot.command(name='admin-add')
 @is_main_admin()
 async def admin_add(ctx, user: discord.Member):
-    """Add PhoenixHost admin (Main admin only)"""
+    """Add VorzaNodes admin (Main admin only)"""
     user_id = str(user.id)
     if user_id == str(MAIN_ADMIN_ID):
-        await ctx.send(embed=create_error_embed("Already Admin", "This user is already the main PhoenixHost admin!"))
+        await ctx.send(embed=create_error_embed("Already Admin", "This user is already the main VorzaNodes admin!"))
         return
 
     if user_id in admin_data.get("admins", []):
-        await ctx.send(embed=create_error_embed("Already Admin", f"{user.mention} is already a PhoenixHost admin!"))
+        await ctx.send(embed=create_error_embed("Already Admin", f"{user.mention} is already a VorzaNodes admin!"))
         return
 
     if "admins" not in admin_data:
@@ -1175,41 +1175,41 @@ async def admin_add(ctx, user: discord.Member):
 
     admin_data["admins"].append(user_id)
     save_data()
-    await ctx.send(embed=create_success_embed("Admin Added", f"{user.mention} is now a PhoenixHost admin!"))
+    await ctx.send(embed=create_success_embed("Admin Added", f"{user.mention} is now a VorzaNodes admin!"))
     try:
-        await user.send(embed=create_embed("🎉 PhoenixHost Admin Role Granted", f"You are now a PhoenixHost admin by {ctx.author.mention}", 0x00ff88))
+        await user.send(embed=create_embed("🎉 VorzaNodes Admin Role Granted", f"You are now a VorzaNodes admin by {ctx.author.mention}", 0x00ff88))
     except discord.Forbidden:
         await ctx.send(embed=create_info_embed("Notification Failed", f"Could not DM {user.mention}"))
 
 @bot.command(name='admin-remove')
 @is_main_admin()
 async def admin_remove(ctx, user: discord.Member):
-    """Remove PhoenixHost admin (Main admin only)"""
+    """Remove VorzaNodes admin (Main admin only)"""
     user_id = str(user.id)
     if user_id == str(MAIN_ADMIN_ID):
-        await ctx.send(embed=create_error_embed("Cannot Remove", "You cannot remove the main PhoenixHost admin!"))
+        await ctx.send(embed=create_error_embed("Cannot Remove", "You cannot remove the main VorzaNodes admin!"))
         return
 
     if user_id not in admin_data.get("admins", []):
-        await ctx.send(embed=create_error_embed("Not Admin", f"{user.mention} is not a PhoenixHost admin!"))
+        await ctx.send(embed=create_error_embed("Not Admin", f"{user.mention} is not a VorzaNodes admin!"))
         return
 
     admin_data["admins"].remove(user_id)
     save_data()
-    await ctx.send(embed=create_success_embed("Admin Removed", f"{user.mention} is no longer a PhoenixHost admin!"))
+    await ctx.send(embed=create_success_embed("Admin Removed", f"{user.mention} is no longer a VorzaNodes admin!"))
     try:
-        await user.send(embed=create_embed("⚠️ PhoenixHost Admin Role Revoked", f"Your admin role was removed by {ctx.author.mention}", 0xff3366))
+        await user.send(embed=create_embed("⚠️ VorzaNodes Admin Role Revoked", f"Your admin role was removed by {ctx.author.mention}", 0xff3366))
     except discord.Forbidden:
         await ctx.send(embed=create_info_embed("Notification Failed", f"Could not DM {user.mention}"))
 
 @bot.command(name='admin-list')
 @is_main_admin()
 async def admin_list(ctx):
-    """List all PhoenixHost admins (Main admin only)"""
+    """List all VorzaNodes admins (Main admin only)"""
     admins = admin_data.get("admins", [])
     main_admin = await bot.fetch_user(MAIN_ADMIN_ID)
 
-    embed = create_embed("👑 PhoenixHost Admin Team", "Current PhoenixHost administrators:", 0x1a1a1a)
+    embed = create_embed("👑 VorzaNodes Admin Team", "Current VorzaNodes administrators:", 0x1a1a1a)
     add_field(embed, "🔰 Main Admin", f"{main_admin.mention} (ID: {MAIN_ADMIN_ID})", False)
 
     if admins:
@@ -1224,20 +1224,20 @@ async def admin_list(ctx):
         admin_text = "\n".join(admin_list)
         add_field(embed, "🛡️ Admins", admin_text, False)
     else:
-        add_field(embed, "🛡️ Admins", "No additional PhoenixHost admins", False)
+        add_field(embed, "🛡️ Admins", "No additional VorzaNodes admins", False)
 
     await ctx.send(embed=embed)
 
 @bot.command(name='userinfo')
 @is_admin()
 async def user_info(ctx, user: discord.Member):
-    """Get detailed information about a PhoenixHost user (Admin only)"""
+    """Get detailed information about a VorzaNodes user (Admin only)"""
     user_id = str(user.id)
 
     # Get user's VPS
     vps_list = vps_data.get(user_id, [])
 
-    embed = create_embed(f"PhoenixHost User Information - {user.name}", f"Detailed information for {user.mention}", 0x1a1a1a)
+    embed = create_embed(f"VorzaNodes User Information - {user.name}", f"Detailed information for {user.mention}", 0x1a1a1a)
 
     # User details
     add_field(embed, "👤 User Details", f"**Name:** {user.name}\n**ID:** {user.id}\n**Joined:** {user.joined_at.strftime('%Y-%m-%d %H:%M:%S')}", False)
@@ -1269,7 +1269,7 @@ async def user_info(ctx, user: discord.Member):
             total_storage += storage_gb
 
         vps_summary = f"**Total VPS:** {len(vps_list)}\n**Running:** {running_count}\n**Suspended:** {suspended_count}\n**Total RAM:** {total_ram}GB\n**Total CPU:** {total_cpu} cores\n**Total Storage:** {total_storage}GB"
-        add_field(embed, "🖥️ PhoenixHost VPS Information", vps_summary, False)
+        add_field(embed, "🖥️ VorzaNodes VPS Information", vps_summary, False)
         
         # Create additional embeds if VPS list is too long
         if len(vps_info) > 10:
@@ -1281,24 +1281,24 @@ async def user_info(ctx, user: discord.Member):
             # Additional embeds for remaining VPS
             for i in range(10, len(vps_info), 10):
                 chunk = vps_info[i:i+10]
-                additional_embed = create_embed(f"PhoenixHost VPS List ({i+1}-{min(i+10, len(vps_info))})", f"More VPS for {user.mention}", 0x1a1a1a)
+                additional_embed = create_embed(f"VorzaNodes VPS List ({i+1}-{min(i+10, len(vps_info))})", f"More VPS for {user.mention}", 0x1a1a1a)
                 add_field(additional_embed, "📋 VPS List", "\n".join(chunk), False)
                 await ctx.send(embed=additional_embed)
         else:
             add_field(embed, "📋 VPS List", "\n".join(vps_info), False)
             await ctx.send(embed=embed)
     else:
-        add_field(embed, "🖥️ PhoenixHost VPS Information", "**No VPS owned**", False)
+        add_field(embed, "🖥️ VorzaNodes VPS Information", "**No VPS owned**", False)
         await ctx.send(embed=embed)
 
     # Check if user is admin
     is_admin_user = user_id == str(MAIN_ADMIN_ID) or user_id in admin_data.get("admins", [])
-    add_field(embed, "🛡️ PhoenixHost Admin Status", f"**{'Yes' if is_admin_user else 'No'}**", False)
+    add_field(embed, "🛡️ VorzaNodes Admin Status", f"**{'Yes' if is_admin_user else 'No'}**", False)
 
 @bot.command(name='serverstats')
 @is_admin()
 async def server_stats(ctx):
-    """Show PhoenixHost server statistics (Admin only)"""
+    """Show VorzaNodes server statistics (Admin only)"""
     total_users = len(vps_data)
     total_vps = sum(len(vps_list) for vps_list in vps_data.values())
 
@@ -1322,7 +1322,7 @@ async def server_stats(ctx):
                 else:
                     running_vps += 1
 
-    embed = create_embed("📊 PhoenixHost Server Statistics", "Current PhoenixHost server overview", 0x1a1a1a)
+    embed = create_embed("📊 VorzaNodes Server Statistics", "Current VorzaNodes server overview", 0x1a1a1a)
     add_field(embed, "👥 Users", f"**Total Users:** {total_users}\n**Total Admins:** {len(admin_data.get('admins', [])) + 1}", False)
     add_field(embed, "🖥️ VPS", f"**Total VPS:** {total_vps}\n**Running:** {running_vps}\n**Suspended:** {suspended_vps}\n**Stopped:** {total_vps - running_vps - suspended_vps}", False)
     add_field(embed, "📈 Resources", f"**Total RAM:** {total_ram}GB\n**Total CPU:** {total_cpu} cores\n**Total Storage:** {total_storage}GB", False)
@@ -1332,7 +1332,7 @@ async def server_stats(ctx):
 @bot.command(name='vpsinfo')
 @is_admin()
 async def vps_info(ctx, container_name: str = None):
-    """Get detailed PhoenixHost VPS information (Admin only)"""
+    """Get detailed VorzaNodes VPS information (Admin only)"""
     if not container_name:
         # Show all VPS
         all_vps = []
@@ -1343,14 +1343,14 @@ async def vps_info(ctx, container_name: str = None):
                     status_text = vps.get('status', 'unknown').upper()
                     if vps.get('suspended', False):
                         status_text += " (SUSPENDED)"
-                    all_vps.append(f"**{user.name}** - PhoenixHost VPS {i+1}: `{vps['container_name']}` - {status_text}")
+                    all_vps.append(f"**{user.name}** - VorzaNodes VPS {i+1}: `{vps['container_name']}` - {status_text}")
             except:
                 pass
 
         # Create multiple embeds if needed to avoid character limit
         for i in range(0, len(all_vps), 20):
             chunk = all_vps[i:i+20]
-            embed = create_embed(f"🖥️ All PhoenixHost VPS ({i+1}-{min(i+20, len(all_vps))})", f"List of all PhoenixHost VPS deployments", 0x1a1a1a)
+            embed = create_embed(f"🖥️ All VorzaNodes VPS ({i+1}-{min(i+20, len(all_vps))})", f"List of all VorzaNodes VPS deployments", 0x1a1a1a)
             add_field(embed, "VPS List", "\n".join(chunk), False)
             await ctx.send(embed=embed)
     else:
@@ -1368,11 +1368,11 @@ async def vps_info(ctx, container_name: str = None):
                 break
 
         if not found_vps:
-            await ctx.send(embed=create_error_embed("VPS Not Found", f"No PhoenixHost VPS found with container name: `{container_name}`"))
+            await ctx.send(embed=create_error_embed("VPS Not Found", f"No VorzaNodes VPS found with container name: `{container_name}`"))
             return
 
         suspended_text = " (SUSPENDED)" if found_vps.get('suspended', False) else ""
-        embed = create_embed(f"🖥️ PhoenixHost VPS Information - {container_name}", f"Details for VPS owned by {found_user.mention}{suspended_text}", 0x1a1a1a)
+        embed = create_embed(f"🖥️ VorzaNodes VPS Information - {container_name}", f"Details for VPS owned by {found_user.mention}{suspended_text}", 0x1a1a1a)
         add_field(embed, "👤 Owner", f"**Name:** {found_user.name}\n**ID:** {found_user.id}", False)
         add_field(embed, "📊 Specifications", f"**RAM:** {found_vps['ram']}\n**CPU:** {found_vps['cpu']} Cores\n**Storage:** {found_vps['storage']}", False)
         add_field(embed, "📈 Status", f"**Current:** {found_vps.get('status', 'unknown').upper()}{suspended_text}\n**Suspended:** {found_vps.get('suspended', False)}\n**Created:** {found_vps.get('created_at', 'Unknown')}", False)
@@ -1396,8 +1396,8 @@ async def vps_info(ctx, container_name: str = None):
 @bot.command(name='restart-vps')
 @is_admin()
 async def restart_vps(ctx, container_name: str):
-    """Restart a PhoenixHost VPS (Admin only)"""
-    await ctx.send(embed=create_info_embed("Restarting VPS", f"Restarting PhoenixHost VPS `{container_name}`..."))
+    """Restart a VorzaNodes VPS (Admin only)"""
+    await ctx.send(embed=create_info_embed("Restarting VPS", f"Restarting VorzaNodes VPS `{container_name}`..."))
 
     try:
         await execute_lxc(f"lxc restart {container_name}")
@@ -1411,7 +1411,7 @@ async def restart_vps(ctx, container_name: str):
                     save_data()
                     break
 
-        await ctx.send(embed=create_success_embed("VPS Restarted", f"PhoenixHost VPS `{container_name}` has been restarted successfully!"))
+        await ctx.send(embed=create_success_embed("VPS Restarted", f"VorzaNodes VPS `{container_name}` has been restarted successfully!"))
 
     except Exception as e:
         await ctx.send(embed=create_error_embed("Restart Failed", f"Error: {str(e)}"))
@@ -1419,14 +1419,14 @@ async def restart_vps(ctx, container_name: str):
 @bot.command(name='backup-vps')
 @is_admin()
 async def backup_vps(ctx, container_name: str):
-    """Create a snapshot of a PhoenixHost VPS (Admin only)"""
-    snapshot_name = f"PhoenixHost-{container_name}-backup-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    """Create a snapshot of a VorzaNodes VPS (Admin only)"""
+    snapshot_name = f"VorzaNodes-{container_name}-backup-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
 
-    await ctx.send(embed=create_info_embed("Creating PhoenixHost Backup", f"Creating snapshot of `{container_name}`..."))
+    await ctx.send(embed=create_info_embed("Creating VorzaNodes Backup", f"Creating snapshot of `{container_name}`..."))
 
     try:
         await execute_lxc(f"lxc snapshot {container_name} {snapshot_name}")
-        await ctx.send(embed=create_success_embed("Backup Created", f"PhoenixHost Snapshot `{snapshot_name}` created successfully!"))
+        await ctx.send(embed=create_success_embed("Backup Created", f"VorzaNodes Snapshot `{snapshot_name}` created successfully!"))
 
     except Exception as e:
         await ctx.send(embed=create_error_embed("Backup Failed", f"Error: {str(e)}"))
@@ -1434,12 +1434,12 @@ async def backup_vps(ctx, container_name: str):
 @bot.command(name='restore-vps')
 @is_admin()
 async def restore_vps(ctx, container_name: str, snapshot_name: str):
-    """Restore a PhoenixHost VPS from snapshot (Admin only)"""
-    await ctx.send(embed=create_info_embed("Restoring VPS", f"Restoring `{container_name}` from PhoenixHost snapshot `{snapshot_name}`..."))
+    """Restore a VorzaNodes VPS from snapshot (Admin only)"""
+    await ctx.send(embed=create_info_embed("Restoring VPS", f"Restoring `{container_name}` from VorzaNodes snapshot `{snapshot_name}`..."))
 
     try:
         await execute_lxc(f"lxc restore {container_name} {snapshot_name}")
-        await ctx.send(embed=create_success_embed("VPS Restored", f"PhoenixHost VPS `{container_name}` has been restored from snapshot!"))
+        await ctx.send(embed=create_success_embed("VPS Restored", f"VorzaNodes VPS `{container_name}` has been restored from snapshot!"))
 
     except Exception as e:
         await ctx.send(embed=create_error_embed("Restore Failed", f"Error: {str(e)}"))
@@ -1447,7 +1447,7 @@ async def restore_vps(ctx, container_name: str, snapshot_name: str):
 @bot.command(name='list-snapshots')
 @is_admin()
 async def list_snapshots(ctx, container_name: str):
-    """List all snapshots for a PhoenixHost VPS (Admin only)"""
+    """List all snapshots for a VorzaNodes VPS (Admin only)"""
     try:
         # Improved parsing for lxc list --type snapshot
         proc = await asyncio.create_subprocess_exec(
@@ -1466,11 +1466,11 @@ async def list_snapshots(ctx, container_name: str):
             # Create multiple embeds if needed to avoid character limit
             for i in range(0, len(snapshots), 20):
                 chunk = snapshots[i:i+20]
-                embed = create_embed(f"📸 PhoenixHost Snapshots for {container_name} ({i+1}-{min(i+20, len(snapshots))})", f"List of snapshots", 0x1a1a1a)
+                embed = create_embed(f"📸 VorzaNodes Snapshots for {container_name} ({i+1}-{min(i+20, len(snapshots))})", f"List of snapshots", 0x1a1a1a)
                 add_field(embed, "Snapshots", "\n".join([f"• {snap}" for snap in chunk]), False)
                 await ctx.send(embed=embed)
         else:
-            await ctx.send(embed=create_info_embed("No Snapshots", f"No PhoenixHost snapshots found for `{container_name}`"))
+            await ctx.send(embed=create_info_embed("No Snapshots", f"No VorzaNodes snapshots found for `{container_name}`"))
 
     except Exception as e:
         await ctx.send(embed=create_error_embed("Error", f"Error listing snapshots: {str(e)}"))
@@ -1478,8 +1478,8 @@ async def list_snapshots(ctx, container_name: str):
 @bot.command(name='exec')
 @is_admin()
 async def execute_command(ctx, container_name: str, *, command: str):
-    """Execute a command inside a PhoenixHost VPS (Admin only)"""
-    await ctx.send(embed=create_info_embed("Executing Command", f"Running command in PhoenixHost VPS `{container_name}`..."))
+    """Execute a command inside a VorzaNodes VPS (Admin only)"""
+    await ctx.send(embed=create_info_embed("Executing Command", f"Running command in VorzaNodes VPS `{container_name}`..."))
 
     try:
         proc = await asyncio.create_subprocess_exec(
@@ -1515,8 +1515,8 @@ async def execute_command(ctx, container_name: str, *, command: str):
 @bot.command(name='stop-vps-all')
 @is_admin()
 async def stop_all_vps(ctx):
-    """Stop all PhoenixHost VPS using lxc stop --all --force (Admin only)"""
-    await ctx.send(embed=create_warning_embed("Stopping All PhoenixHost VPS", "⚠️ **WARNING:** This will stop ALL running VPS on the PhoenixHost server.\n\nThis action cannot be undone. Continue?"))
+    """Stop all VorzaNodes VPS using lxc stop --all --force (Admin only)"""
+    await ctx.send(embed=create_warning_embed("Stopping All VorzaNodes VPS", "⚠️ **WARNING:** This will stop ALL running VPS on the VorzaNodes server.\n\nThis action cannot be undone. Continue?"))
 
     class ConfirmView(discord.ui.View):
         def __init__(self):
@@ -1547,13 +1547,13 @@ async def stop_all_vps(ctx):
 
                     save_data()
 
-                    embed = create_success_embed("All PhoenixHost VPS Stopped", f"Successfully stopped {stopped_count} VPS using `lxc stop --all --force`")
+                    embed = create_success_embed("All VorzaNodes VPS Stopped", f"Successfully stopped {stopped_count} VPS using `lxc stop --all --force`")
                     output_text = stdout.decode() if stdout else 'No output'
                     add_field(embed, "Command Output", f"```\n{output_text}\n```", False)
                     await interaction.followup.send(embed=embed)
                 else:
                     error_msg = stderr.decode() if stderr else "Unknown error"
-                    embed = create_error_embed("Stop Failed", f"Failed to stop PhoenixHost VPS: {error_msg}")
+                    embed = create_error_embed("Stop Failed", f"Failed to stop VorzaNodes VPS: {error_msg}")
                     await interaction.followup.send(embed=embed)
 
             except Exception as e:
@@ -1562,35 +1562,35 @@ async def stop_all_vps(ctx):
 
         @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
         async def cancel(self, interaction: discord.Interaction, item: discord.ui.Button):
-            await interaction.response.edit_message(embed=create_info_embed("Operation Cancelled", "The stop all PhoenixHost VPS operation has been cancelled."))
+            await interaction.response.edit_message(embed=create_info_embed("Operation Cancelled", "The stop all VorzaNodes VPS operation has been cancelled."))
 
     await ctx.send(view=ConfirmView())
 
 @bot.command(name='cpu-monitor')
 @is_admin()
 async def cpu_monitor_control(ctx, action: str = "status"):
-    """Control PhoenixHost CPU monitoring system (Admin only)"""
+    """Control VorzaNodes CPU monitoring system (Admin only)"""
     global cpu_monitor_active
     
     if action.lower() == "status":
         status = "Active" if cpu_monitor_active else "Inactive"
-        embed = create_embed("PhoenixHost CPU Monitor Status", f"PhoenixHost CPU monitoring is currently **{status}**", 0x00ccff if cpu_monitor_active else 0xffaa00)
+        embed = create_embed("VorzaNodes CPU Monitor Status", f"VorzaNodes CPU monitoring is currently **{status}**", 0x00ccff if cpu_monitor_active else 0xffaa00)
         add_field(embed, "Threshold", f"{CPU_THRESHOLD}% CPU usage", True)
         add_field(embed, "Check Interval", f"60 seconds (host)", True)
         await ctx.send(embed=embed)
     elif action.lower() == "enable":
         cpu_monitor_active = True
-        await ctx.send(embed=create_success_embed("CPU Monitor Enabled", "PhoenixHost CPU monitoring has been enabled."))
+        await ctx.send(embed=create_success_embed("CPU Monitor Enabled", "VorzaNodes CPU monitoring has been enabled."))
     elif action.lower() == "disable":
         cpu_monitor_active = False
-        await ctx.send(embed=create_warning_embed("CPU Monitor Disabled", "PhoenixHost CPU monitoring has been disabled."))
+        await ctx.send(embed=create_warning_embed("CPU Monitor Disabled", "VorzaNodes CPU monitoring has been disabled."))
     else:
         await ctx.send(embed=create_error_embed("Invalid Action", "Use: `!cpu-monitor <status|enable|disable>`"))
 
 @bot.command(name='resize-vps')
 @is_admin()
 async def resize_vps(ctx, container_name: str, ram: int = None, cpu: int = None, disk: int = None):
-    """Resize PhoenixHost VPS resources (Admin only)"""
+    """Resize VorzaNodes VPS resources (Admin only)"""
     if ram is None and cpu is None and disk is None:
         await ctx.send(embed=create_error_embed("Missing Parameters", "Please specify at least one resource to resize (ram, cpu, or disk)"))
         return
@@ -1611,12 +1611,12 @@ async def resize_vps(ctx, container_name: str, ram: int = None, cpu: int = None,
             break
     
     if not found_vps:
-        await ctx.send(embed=create_error_embed("VPS Not Found", f"No PhoenixHost VPS found with container name: `{container_name}`"))
+        await ctx.send(embed=create_error_embed("VPS Not Found", f"No VorzaNodes VPS found with container name: `{container_name}`"))
         return
     
     was_running = found_vps.get('status') == 'running' and not found_vps.get('suspended', False)
     if was_running:
-        await ctx.send(embed=create_info_embed("Stopping VPS", f"Stopping PhoenixHost VPS `{container_name}` to apply resource changes..."))
+        await ctx.send(embed=create_info_embed("Stopping VPS", f"Stopping VorzaNodes VPS `{container_name}` to apply resource changes..."))
         try:
             await execute_lxc(f"lxc stop {container_name}")
             found_vps['status'] = 'stopped'
@@ -1667,7 +1667,7 @@ async def resize_vps(ctx, container_name: str, ram: int = None, cpu: int = None,
             found_vps['status'] = 'running'
             save_data()
         
-        embed = create_success_embed("VPS Resized", f"Successfully resized resources for PhoenixHost VPS `{container_name}`")
+        embed = create_success_embed("VPS Resized", f"Successfully resized resources for VorzaNodes VPS `{container_name}`")
         add_field(embed, "Changes Applied", "\n".join(changes), False)
         await ctx.send(embed=embed)
         
@@ -1677,13 +1677,13 @@ async def resize_vps(ctx, container_name: str, ram: int = None, cpu: int = None,
 @bot.command(name='clone-vps')
 @is_admin()
 async def clone_vps(ctx, container_name: str, new_name: str = None):
-    """Clone a PhoenixHost VPS (Admin only)"""
+    """Clone a VorzaNodes VPS (Admin only)"""
     if not new_name:
         # Generate a new name if not provided
         timestamp = datetime.now().strftime('%Y%m%d-%H%M%S')
-        new_name = f"PhoenixHost-{container_name}-clone-{timestamp}"
+        new_name = f"VorzaNodes-{container_name}-clone-{timestamp}"
     
-    await ctx.send(embed=create_info_embed("Cloning VPS", f"Cloning PhoenixHost VPS `{container_name}` to `{new_name}`..."))
+    await ctx.send(embed=create_info_embed("Cloning VPS", f"Cloning VorzaNodes VPS `{container_name}` to `{new_name}`..."))
     
     try:
         # Find the original VPS in our database
@@ -1700,7 +1700,7 @@ async def clone_vps(ctx, container_name: str, new_name: str = None):
                 break
         
         if not found_vps:
-            await ctx.send(embed=create_error_embed("VPS Not Found", f"No PhoenixHost VPS found with container name: `{container_name}`"))
+            await ctx.send(embed=create_error_embed("VPS Not Found", f"No VorzaNodes VPS found with container name: `{container_name}`"))
             return
         
         # Clone the container
@@ -1724,7 +1724,7 @@ async def clone_vps(ctx, container_name: str, new_name: str = None):
         vps_data[user_id].append(new_vps)
         save_data()
         
-        embed = create_success_embed("VPS Cloned", f"Successfully cloned PhoenixHost VPS `{container_name}` to `{new_name}`")
+        embed = create_success_embed("VPS Cloned", f"Successfully cloned VorzaNodes VPS `{container_name}` to `{new_name}`")
         add_field(embed, "New VPS Details", f"**RAM:** {new_vps['ram']}\n**CPU:** {new_vps['cpu']} Cores\n**Storage:** {new_vps['storage']}", False)
         await ctx.send(embed=embed)
         
@@ -1734,15 +1734,15 @@ async def clone_vps(ctx, container_name: str, new_name: str = None):
 @bot.command(name='migrate-vps')
 @is_admin()
 async def migrate_vps(ctx, container_name: str, target_pool: str):
-    """Migrate a PhoenixHost VPS to a different storage pool (Admin only)"""
-    await ctx.send(embed=create_info_embed("Migrating VPS", f"Migrating PhoenixHost VPS `{container_name}` to storage pool `{target_pool}`..."))
+    """Migrate a VorzaNodes VPS to a different storage pool (Admin only)"""
+    await ctx.send(embed=create_info_embed("Migrating VPS", f"Migrating VorzaNodes VPS `{container_name}` to storage pool `{target_pool}`..."))
     
     try:
         # Stop the container first
         await execute_lxc(f"lxc stop {container_name}")
         
         # Create a temporary name for migration
-        temp_name = f"PhoenixHost-{container_name}-temp-{int(time.time())}"
+        temp_name = f"VorzaNodes-{container_name}-temp-{int(time.time())}"
         
         # Copy to new pool with temp name
         await execute_lxc(f"lxc copy {container_name} {temp_name} --storage {target_pool}")
@@ -1765,7 +1765,7 @@ async def migrate_vps(ctx, container_name: str, target_pool: str):
                     save_data()
                     break
         
-        await ctx.send(embed=create_success_embed("VPS Migrated", f"Successfully migrated PhoenixHost VPS `{container_name}` to storage pool `{target_pool}`"))
+        await ctx.send(embed=create_success_embed("VPS Migrated", f"Successfully migrated VorzaNodes VPS `{container_name}` to storage pool `{target_pool}`"))
         
     except Exception as e:
         await ctx.send(embed=create_error_embed("Migration Failed", f"Error: {str(e)}"))
@@ -1773,8 +1773,8 @@ async def migrate_vps(ctx, container_name: str, target_pool: str):
 @bot.command(name='vps-stats')
 @is_admin()
 async def vps_stats(ctx, container_name: str):
-    """Show detailed resource usage statistics for a PhoenixHost VPS (Admin only)"""
-    await ctx.send(embed=create_info_embed("Gathering Statistics", f"Collecting statistics for PhoenixHost VPS `{container_name}`..."))
+    """Show detailed resource usage statistics for a VorzaNodes VPS (Admin only)"""
+    await ctx.send(embed=create_info_embed("Gathering Statistics", f"Collecting statistics for VorzaNodes VPS `{container_name}`..."))
     
     try:
         status = await get_container_status(container_name)
@@ -1784,7 +1784,7 @@ async def vps_stats(ctx, container_name: str):
         network_usage = "N/A"  # Simplified for now
         
         # Create embed with statistics
-        embed = create_embed(f"📊 PhoenixHost VPS Statistics - {container_name}", f"Resource usage statistics", 0x1a1a1a)
+        embed = create_embed(f"📊 VorzaNodes VPS Statistics - {container_name}", f"Resource usage statistics", 0x1a1a1a)
         add_field(embed, "📈 Status", f"**{status}**", False)
         add_field(embed, "💻 CPU Usage", f"**{cpu_usage}**", True)
         add_field(embed, "🧠 Memory Usage", f"**{memory_usage}**", True)
@@ -1815,7 +1815,7 @@ async def vps_stats(ctx, container_name: str):
 @bot.command(name='vps-network')
 @is_admin()
 async def vps_network(ctx, container_name: str, action: str, value: str = None):
-    """Manage PhoenixHost VPS network settings (Admin only)"""
+    """Manage VorzaNodes VPS network settings (Admin only)"""
     if action.lower() not in ["list", "add", "remove", "limit"]:
         await ctx.send(embed=create_error_embed("Invalid Action", "Use: `!vps-network <container> <list|add|remove|limit> [value]`"))
         return
@@ -1836,7 +1836,7 @@ async def vps_network(ctx, container_name: str, action: str, value: str = None):
                 if len(output) > 1000:
                     output = output[:1000] + "\n... (truncated)"
                 
-                embed = create_embed(f"🌐 PhoenixHost Network Interfaces - {container_name}", "Network configuration", 0x1a1a1a)
+                embed = create_embed(f"🌐 VorzaNodes Network Interfaces - {container_name}", "Network configuration", 0x1a1a1a)
                 add_field(embed, "Interfaces", f"```\n{output}\n```", False)
                 await ctx.send(embed=embed)
             else:
@@ -1846,10 +1846,10 @@ async def vps_network(ctx, container_name: str, action: str, value: str = None):
             # Set network limit
             await execute_lxc(f"lxc config device set {container_name} eth0 limits.egress {value}")
             await execute_lxc(f"lxc config device set {container_name} eth0 limits.ingress {value}")
-            await ctx.send(embed=create_success_embed("Network Limited", f"Set PhoenixHost network limit to {value} for `{container_name}`"))
+            await ctx.send(embed=create_success_embed("Network Limited", f"Set VorzaNodes network limit to {value} for `{container_name}`"))
         
         elif action.lower() in ["add", "remove"]:
-            await ctx.send(embed=create_info_embed("Not Implemented", f"PhoenixHost Network {action} is not yet implemented. Use list or limit for now."))
+            await ctx.send(embed=create_info_embed("Not Implemented", f"VorzaNodes Network {action} is not yet implemented. Use list or limit for now."))
         
         else:
             await ctx.send(embed=create_error_embed("Invalid Parameters", "Please provide valid parameters for the action"))
@@ -1860,8 +1860,8 @@ async def vps_network(ctx, container_name: str, action: str, value: str = None):
 @bot.command(name='vps-processes')
 @is_admin()
 async def vps_processes(ctx, container_name: str):
-    """Show running processes in a PhoenixHost VPS (Admin only)"""
-    await ctx.send(embed=create_info_embed("Gathering Processes", f"Listing processes in PhoenixHost VPS `{container_name}`..."))
+    """Show running processes in a VorzaNodes VPS (Admin only)"""
+    await ctx.send(embed=create_info_embed("Gathering Processes", f"Listing processes in VorzaNodes VPS `{container_name}`..."))
     
     try:
         proc = await asyncio.create_subprocess_exec(
@@ -1877,7 +1877,7 @@ async def vps_processes(ctx, container_name: str):
             if len(output) > 1000:
                 output = output[:1000] + "\n... (truncated)"
             
-            embed = create_embed(f"⚙️ PhoenixHost Processes - {container_name}", "Running processes", 0x1a1a1a)
+            embed = create_embed(f"⚙️ VorzaNodes Processes - {container_name}", "Running processes", 0x1a1a1a)
             add_field(embed, "Process List", f"```\n{output}\n```", False)
             await ctx.send(embed=embed)
         else:
@@ -1889,8 +1889,8 @@ async def vps_processes(ctx, container_name: str):
 @bot.command(name='vps-logs')
 @is_admin()
 async def vps_logs(ctx, container_name: str, lines: int = 50):
-    """Show recent logs from a PhoenixHost VPS (Admin only)"""
-    await ctx.send(embed=create_info_embed("Gathering Logs", f"Fetching last {lines} lines from PhoenixHost VPS `{container_name}`..."))
+    """Show recent logs from a VorzaNodes VPS (Admin only)"""
+    await ctx.send(embed=create_info_embed("Gathering Logs", f"Fetching last {lines} lines from VorzaNodes VPS `{container_name}`..."))
     
     try:
         proc = await asyncio.create_subprocess_exec(
@@ -1906,7 +1906,7 @@ async def vps_logs(ctx, container_name: str, lines: int = 50):
             if len(output) > 1000:
                 output = output[:1000] + "\n... (truncated)"
             
-            embed = create_embed(f"📋 PhoenixHost Logs - {container_name}", f"Last {lines} log lines", 0x1a1a1a)
+            embed = create_embed(f"📋 VorzaNodes Logs - {container_name}", f"Last {lines} log lines", 0x1a1a1a)
             add_field(embed, "System Logs", f"```\n{output}\n```", False)
             await ctx.send(embed=embed)
         else:
@@ -1918,13 +1918,13 @@ async def vps_logs(ctx, container_name: str, lines: int = 50):
 @bot.command(name='suspend-vps')
 @is_admin()
 async def suspend_vps(ctx, container_name: str, *, reason: str = "Admin action"):
-    """Suspend a PhoenixHost VPS (Admin only)"""
+    """Suspend a VorzaNodes VPS (Admin only)"""
     found = False
     for uid, lst in vps_data.items():
         for vps in lst:
             if vps['container_name'] == container_name:
                 if vps.get('status') != 'running':
-                    await ctx.send(embed=create_error_embed("Cannot Suspend", "PhoenixHost VPS must be running to suspend."))
+                    await ctx.send(embed=create_error_embed("Cannot Suspend", "VorzaNodes VPS must be running to suspend."))
                     return
                 try:
                     await execute_lxc(f"lxc stop {container_name}")
@@ -1944,35 +1944,35 @@ async def suspend_vps(ctx, container_name: str, *, reason: str = "Admin action")
                 # DM owner
                 try:
                     owner = await bot.fetch_user(int(uid))
-                    embed = create_warning_embed("🚨 PhoenixHost VPS Suspended", f"Your VPS `{container_name}` has been suspended by an admin.\n\n**Reason:** {reason}\n\nContact a PhoenixHost admin to unsuspend.")
+                    embed = create_warning_embed("🚨 VorzaNodes VPS Suspended", f"Your VPS `{container_name}` has been suspended by an admin.\n\n**Reason:** {reason}\n\nContact a VorzaNodes admin to unsuspend.")
                     await owner.send(embed=embed)
                 except Exception as dm_e:
                     logger.error(f"Failed to DM owner {uid}: {dm_e}")
-                await ctx.send(embed=create_success_embed("VPS Suspended", f"PhoenixHost VPS `{container_name}` suspended. Reason: {reason}"))
+                await ctx.send(embed=create_success_embed("VPS Suspended", f"VorzaNodes VPS `{container_name}` suspended. Reason: {reason}"))
                 found = True
                 break
         if found:
             break
     if not found:
-        await ctx.send(embed=create_error_embed("Not Found", f"PhoenixHost VPS `{container_name}` not found."))
+        await ctx.send(embed=create_error_embed("Not Found", f"VorzaNodes VPS `{container_name}` not found."))
 
 @bot.command(name='unsuspend-vps')
 @is_admin()
 async def unsuspend_vps(ctx, container_name: str):
-    """Unsuspend a PhoenixHost VPS (Admin only)"""
+    """Unsuspend a VorzaNodes VPS (Admin only)"""
     found = False
     for uid, lst in vps_data.items():
         for vps in lst:
             if vps['container_name'] == container_name:
                 if not vps.get('suspended', False):
-                    await ctx.send(embed=create_error_embed("Not Suspended", "PhoenixHost VPS is not suspended."))
+                    await ctx.send(embed=create_error_embed("Not Suspended", "VorzaNodes VPS is not suspended."))
                     return
                 try:
                     vps['suspended'] = False
                     vps['status'] = 'running'
                     await execute_lxc(f"lxc start {container_name}")
                     save_data()
-                    await ctx.send(embed=create_success_embed("VPS Unsuspended", f"PhoenixHost VPS `{container_name}` unsuspended and started."))
+                    await ctx.send(embed=create_success_embed("VPS Unsuspended", f"VorzaNodes VPS `{container_name}` unsuspended and started."))
                     found = True
                 except Exception as e:
                     await ctx.send(embed=create_error_embed("Start Failed", str(e)))
@@ -1980,12 +1980,12 @@ async def unsuspend_vps(ctx, container_name: str):
         if found:
             break
     if not found:
-        await ctx.send(embed=create_error_embed("Not Found", f"PhoenixHost VPS `{container_name}` not found."))
+        await ctx.send(embed=create_error_embed("Not Found", f"VorzaNodes VPS `{container_name}` not found."))
 
 @bot.command(name='suspension-logs')
 @is_admin()
 async def suspension_logs(ctx, container_name: str = None):
-    """View PhoenixHost suspension logs (Admin only)"""
+    """View VorzaNodes suspension logs (Admin only)"""
     if container_name:
         # Specific VPS
         found = None
@@ -1997,13 +1997,13 @@ async def suspension_logs(ctx, container_name: str = None):
             if found:
                 break
         if not found:
-            await ctx.send(embed=create_error_embed("Not Found", f"PhoenixHost VPS `{container_name}` not found."))
+            await ctx.send(embed=create_error_embed("Not Found", f"VorzaNodes VPS `{container_name}` not found."))
             return
         history = found.get('suspension_history', [])
         if not history:
-            await ctx.send(embed=create_info_embed("No Suspensions", f"No PhoenixHost suspension history for `{container_name}`."))
+            await ctx.send(embed=create_info_embed("No Suspensions", f"No VorzaNodes suspension history for `{container_name}`."))
             return
-        embed = create_embed("PhoenixHost Suspension History", f"For `{container_name}`")
+        embed = create_embed("VorzaNodes Suspension History", f"For `{container_name}`")
         text = []
         for h in sorted(history, key=lambda x: x['time'], reverse=True)[:10]:  # Last 10
             t = datetime.fromisoformat(h['time']).strftime('%Y-%m-%d %H:%M:%S')
@@ -2022,34 +2022,34 @@ async def suspension_logs(ctx, container_name: str = None):
                     t = datetime.fromisoformat(event['time']).strftime('%Y-%m-%d %H:%M')
                     all_logs.append(f"**{t}** - VPS `{vps['container_name']}` (Owner: <@{uid}>) - {event['reason']} (by {event['by']})")
         if not all_logs:
-            await ctx.send(embed=create_info_embed("No Suspensions", "No PhoenixHost suspension events recorded."))
+            await ctx.send(embed=create_info_embed("No Suspensions", "No VorzaNodes suspension events recorded."))
             return
         # Split into embeds
         for i in range(0, len(all_logs), 10):
             chunk = all_logs[i:i+10]
-            embed = create_embed(f"PhoenixHost Suspension Logs ({i+1}-{min(i+10, len(all_logs))})", f"Global suspension events (newest first)")
+            embed = create_embed(f"VorzaNodes Suspension Logs ({i+1}-{min(i+10, len(all_logs))})", f"Global suspension events (newest first)")
             add_field(embed, "Events", "\n".join(chunk), False)
             await ctx.send(embed=embed)
 
 @bot.command(name='help')
 async def show_help(ctx):
-    """Show PhoenixHost help information"""
+    """Show VorzaNodes help information"""
     user_id = str(ctx.author.id)
     is_user_admin = user_id == str(MAIN_ADMIN_ID) or user_id in admin_data.get("admins", [])
     is_user_main_admin = user_id == str(MAIN_ADMIN_ID)
 
     # Create multiple embeds for help to avoid character limit
     # First embed with user commands
-    embed = create_embed("📚 PhoenixHost Command Help - User Commands", "PhoenixHost VPS Manager Commands:", 0x1a1a1a)
+    embed = create_embed("📚 VorzaNodes Command Help - User Commands", "VorzaNodes VPS Manager Commands:", 0x1a1a1a)
 
     user_commands = [
-        ("&ping", "Check PhoenixHost bot latency"),
+        ("&ping", "Check VorzaNodes bot latency"),
         ("&uptime", "Show host uptime"),
-        ("&myvps", "List your PhoenixHost VPS"),
+        ("&myvps", "List your VorzaNodes VPS"),
         ("&manage [@user]", "Manage your VPS or another user's VPS (Admin only)"),
-        ("&share-user @user <vps_number>", "Share PhoenixHost VPS access"),
-        ("&share-ruser @user <vps_number>", "Revoke PhoenixHost VPS access"),
-        ("&manage-shared @owner <vps_number>", "Manage shared PhoenixHost VPS")
+        ("&share-user @user <vps_number>", "Share VorzaNodes VPS access"),
+        ("&share-ruser @user <vps_number>", "Revoke VorzaNodes VPS access"),
+        ("&manage-shared @owner <vps_number>", "Manage shared VorzaNodes VPS")
     ]
 
     user_commands_text = "\n".join([f"**{cmd}** - {desc}" for cmd, desc in user_commands])
@@ -2058,34 +2058,34 @@ async def show_help(ctx):
 
     if is_user_admin:
         # Second embed with admin commands
-        embed = create_embed("📚 PhoenixHost Command Help - Admin Commands", "PhoenixHost VPS Manager Commands:", 0x1a1a1a)
+        embed = create_embed("📚 VorzaNodes Command Help - Admin Commands", "VorzaNodes VPS Manager Commands:", 0x1a1a1a)
 
         admin_commands = [
             ("&lxc-list", "List all LXC containers"),
-            ("&create <ram_gb> <cpu_cores> <disk_gb> @user", "Create custom PhoenixHost VPS"),
-            ("&delete-vps @user <vps_number> <reason>", "Delete user's PhoenixHost VPS"),
-            ("&add-resources <vps_id> [ram] [cpu] [disk]", "Add resources to a PhoenixHost VPS"),
-            ("&resize-vps <container> [ram] [cpu] [disk]", "Resize PhoenixHost VPS resources"),
-            ("&suspend-vps <container> [reason]", "Suspend a PhoenixHost VPS"),
-            ("&unsuspend-vps <container>", "Unsuspend a PhoenixHost VPS"),
-            ("&suspension-logs [container]", "View PhoenixHost suspension logs"),
-            ("&userinfo @user", "Get detailed PhoenixHost user information"),
-            ("&serverstats", "Show PhoenixHost server statistics"),
-            ("&vpsinfo [container]", "Get PhoenixHost VPS information"),
-            ("&list-all", "View all PhoenixHost VPS and user information"),
-            ("&restart-vps <container>", "Restart a PhoenixHost VPS"),
-            ("&backup-vps <container>", "Create PhoenixHost VPS snapshot"),
-            ("&restore-vps <container> <snapshot>", "Restore from PhoenixHost snapshot"),
-            ("&list-snapshots <container>", "List PhoenixHost VPS snapshots"),
-            ("&exec <container> <command>", "Execute command in PhoenixHost VPS"),
-            ("&stop-vps-all", "Stop all PhoenixHost VPS with lxc stop --all --force"),
-            ("&cpu-monitor <status|enable|disable>", "Control PhoenixHost CPU monitoring system"),
-            ("&clone-vps <container> [new_name]", "Clone a PhoenixHost VPS"),
-            ("&migrate-vps <container> <pool>", "Migrate PhoenixHost VPS to storage pool"),
-            ("&vps-stats <container>", "Show PhoenixHost VPS resource stats"),
-            ("&vps-network <container> <action> [value]", "Manage PhoenixHost network"),
-            ("&vps-processes <container>", "List PhoenixHost processes"),
-            ("&vps-logs <container> [lines]", "Show PhoenixHost system logs")
+            ("&create <ram_gb> <cpu_cores> <disk_gb> @user", "Create custom VorzaNodes VPS"),
+            ("&delete-vps @user <vps_number> <reason>", "Delete user's VorzaNodes VPS"),
+            ("&add-resources <vps_id> [ram] [cpu] [disk]", "Add resources to a VorzaNodes VPS"),
+            ("&resize-vps <container> [ram] [cpu] [disk]", "Resize VorzaNodes VPS resources"),
+            ("&suspend-vps <container> [reason]", "Suspend a VorzaNodes VPS"),
+            ("&unsuspend-vps <container>", "Unsuspend a VorzaNodes VPS"),
+            ("&suspension-logs [container]", "View VorzaNodes suspension logs"),
+            ("&userinfo @user", "Get detailed VorzaNodes user information"),
+            ("&serverstats", "Show VorzaNodes server statistics"),
+            ("&vpsinfo [container]", "Get VorzaNodes VPS information"),
+            ("&list-all", "View all VorzaNodes VPS and user information"),
+            ("&restart-vps <container>", "Restart a VorzaNodes VPS"),
+            ("&backup-vps <container>", "Create VorzaNodes VPS snapshot"),
+            ("&restore-vps <container> <snapshot>", "Restore from VorzaNodes snapshot"),
+            ("&list-snapshots <container>", "List VorzaNodes VPS snapshots"),
+            ("&exec <container> <command>", "Execute command in VorzaNodes VPS"),
+            ("&stop-vps-all", "Stop all VorzaNodes VPS with lxc stop --all --force"),
+            ("&cpu-monitor <status|enable|disable>", "Control VorzaNodes CPU monitoring system"),
+            ("&clone-vps <container> [new_name]", "Clone a VorzaNodes VPS"),
+            ("&migrate-vps <container> <pool>", "Migrate VorzaNodes VPS to storage pool"),
+            ("&vps-stats <container>", "Show VorzaNodes VPS resource stats"),
+            ("&vps-network <container> <action> [value]", "Manage VorzaNodes network"),
+            ("&vps-processes <container>", "List VorzaNodes processes"),
+            ("&vps-logs <container> [lines]", "Show VorzaNodes system logs")
         ]
 
         admin_commands_text = "\n".join([f"**{cmd}** - {desc}" for cmd, desc in admin_commands])
@@ -2094,24 +2094,24 @@ async def show_help(ctx):
 
     if is_user_main_admin:
         # Third embed with main admin commands
-        embed = create_embed("📚 PhoenixHost Command Help - Main Admin Commands", "PhoenixHost VPS Manager Commands:", 0x1a1a1a)
+        embed = create_embed("📚 VorzaNodes Command Help - Main Admin Commands", "VorzaNodes VPS Manager Commands:", 0x1a1a1a)
 
         main_admin_commands = [
-            ("&admin-add @user", "Promote to PhoenixHost admin"),
-            ("&admin-remove @user", "Remove PhoenixHost admin"),
-            ("&admin-list", "View all PhoenixHost admins")
+            ("&admin-add @user", "Promote to VorzaNodes admin"),
+            ("&admin-remove @user", "Remove VorzaNodes admin"),
+            ("&admin-list", "View all VorzaNodes admins")
         ]
 
         main_admin_commands_text = "\n".join([f"**{cmd}** - {desc}" for cmd, desc in main_admin_commands])
         add_field(embed, "👑 Main Admin Commands", main_admin_commands_text, False)
-        embed.set_footer(text="PhoenixHost VPS Manager • Auto-suspend on high usage • Enhanced monitoring")
+        embed.set_footer(text="VorzaNodes VPS Manager • Auto-suspend on high usage • Enhanced monitoring")
         await ctx.send(embed=embed)
 
 # Command aliases for typos
 @bot.command(name='mangage')
 async def manage_typo(ctx):
     """Handle typo in manage command"""
-    await ctx.send(embed=create_info_embed("Command Correction", "Did you mean `!manage`? Use the correct PhoenixHost command."))
+    await ctx.send(embed=create_info_embed("Command Correction", "Did you mean `!manage`? Use the correct VorzaNodes command."))
 
 @bot.command(name='stats')
 async def stats_alias(ctx):
@@ -2119,7 +2119,7 @@ async def stats_alias(ctx):
     if str(ctx.author.id) == str(MAIN_ADMIN_ID) or str(ctx.author.id) in admin_data.get("admins", []):
         await server_stats(ctx)
     else:
-        await ctx.send(embed=create_error_embed("Access Denied", "This PhoenixHost command requires admin privileges."))
+        await ctx.send(embed=create_error_embed("Access Denied", "This VorzaNodes command requires admin privileges."))
 
 @bot.command(name='info')
 async def info_alias(ctx):
@@ -2127,7 +2127,7 @@ async def info_alias(ctx):
     if str(ctx.author.id) == str(MAIN_ADMIN_ID) or str(ctx.author.id) in admin_data.get("admins", []):
         await ctx.send(embed=create_error_embed("Usage", "Please specify a user: `!info @user`"))
     else:
-        await ctx.send(embed=create_error_embed("Access Denied", "This PhoenixHost command requires admin privileges."))
+        await ctx.send(embed=create_error_embed("Access Denied", "This VorzaNodes command requires admin privileges."))
 
 # Run the bot with your token
 if __name__ == "__main__":
