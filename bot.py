@@ -478,7 +478,7 @@ async def my_vps(ctx):
         config = vps.get('config', 'Custom')
         text.append(f"**VPS {i+1}:** `{vps['container_name']}` - {status} - {config}")
     add_field(embed, "Your VPS", "\n".join(text), False)
-    add_field(embed, "Actions", "Use `!manage` to start/stop/reinstall", False)
+    add_field(embed, "Actions", "Use `&manage` to start/stop/reinstall", False)
     await ctx.send(embed=embed)
 
 @bot.command(name='lxc-list')
@@ -558,7 +558,7 @@ async def create_vps(ctx, ram: int, cpu: int, disk: int, user: discord.Member):
         try:
             dm_embed = create_success_embed("VorzaNodes VPS Created!", f"Your VPS has been successfully deployed by an admin!")
             add_field(dm_embed, "VPS Details", f"**VPS ID:** #{vps_count}\n**Container Name:** `{container_name}`\n**Configuration:** {config_str}\n**Status:** Running\n**Created:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", False)
-            add_field(dm_embed, "Management", "• Use `!manage` to start/stop/reinstall your VorzaNodes VPS\n• Use `!manage` → SSH for terminal access\n• Contact VorzaNodes admin for upgrades or issues", False)
+            add_field(dm_embed, "Management", "• Use `&manage` to start/stop/reinstall your VorzaNodes VPS\n• Use `&manage` → SSH for terminal access\n• Contact VorzaNodes admin for upgrades or issues", False)
             add_field(dm_embed, "Important Notes", "• Full root access via SSH\n• Ubuntu 22.04 pre-installed\n• Back up your data regularly with VorzaNodes tools", False)
             await user.send(embed=dm_embed)
         except discord.Forbidden:
@@ -883,7 +883,7 @@ async def manage_vps(ctx, user: discord.Member = None):
         vps_list = vps_data.get(user_id, [])
         if not vps_list:
             embed = create_embed("No VPS Found", "You don't have any VorzaNodes VPS. Contact an admin to create one.", 0xff3366)
-            add_field(embed, "Quick Actions", "• `!manage` - Manage VPS\n• Contact VorzaNodes admin for VPS creation", False)
+            add_field(embed, "Quick Actions", "• `&manage` - Manage VPS\n• Contact VorzaNodes admin for VPS creation", False)
             await ctx.send(embed=embed)
             return
         view = ManageView(user_id, vps_list)
@@ -1000,7 +1000,7 @@ async def share_user(ctx, shared_user: discord.Member, vps_number: int):
     save_data()
     await ctx.send(embed=create_success_embed("VPS Shared", f"VorzaNodes VPS #{vps_number} shared with {shared_user.mention}!"))
     try:
-        await shared_user.send(embed=create_embed("VorzaNodes VPS Access Granted", f"You have access to VPS #{vps_number} from {ctx.author.mention}. Use `!manage-shared {ctx.author.mention} {vps_number}`", 0x00ff88))
+        await shared_user.send(embed=create_embed("VorzaNodes VPS Access Granted", f"You have access to VPS #{vps_number} from {ctx.author.mention}. Use `&manage-shared {ctx.author.mention} {vps_number}`", 0x00ff88))
     except discord.Forbidden:
         await ctx.send(embed=create_info_embed("Notification Failed", f"Could not DM {shared_user.mention}"))
 
@@ -2111,7 +2111,7 @@ async def show_help(ctx):
 @bot.command(name='mangage')
 async def manage_typo(ctx):
     """Handle typo in manage command"""
-    await ctx.send(embed=create_info_embed("Command Correction", "Did you mean `!manage`? Use the correct VorzaNodes command."))
+    await ctx.send(embed=create_info_embed("Command Correction", "Did you mean `&manage`? Use the correct VorzaNodes command."))
 
 @bot.command(name='stats')
 async def stats_alias(ctx):
