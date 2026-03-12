@@ -66,9 +66,9 @@ def create_embed(title, description="", color=0x1a1a1a):
         color=color
     )
 
-    embed.set_thumbnail(url="https://cdn.discordapp.com/attachments/1420305967135854632/1437813133136625704/OEGVhn6nQzG_LobPLTHCFA.webp?ex=6917e714&is=69169594&hm=ce05d81dcd7962da944b2ae83fc2a5acb36afe374e8b6558aaa283e608d614ed")
+    embed.set_thumbnail(url="https://cdn.discordapp.com/attachments/1475819946737930445/1481527606636445716/a-professional-logo-design-featuring-a-b_A7_r301uQ1iXBue3BN-5VA_kEMnFi-3TAeEBn043LE_5g_cover.jpeg?ex=69b3a39a&is=69b2521a&hm=24e151fa334ec405aa0369cd47a6bf471ef9d996f1de6dc96c1d0e68e313db83")
     embed.set_footer(text=f"VorzaNodes VPS Manager • {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-                    icon_url="https://cdn.discordapp.com/attachments/1420305967135854632/1437813133136625704/OEGVhn6nQzG_LobPLTHCFA.webp?ex=6917e714&is=69169594&hm=ce05d81dcd7962da944b2ae83fc2a5acb36afe374e8b6558aaa283e608d614ed")
+                    icon_url="https://cdn.discordapp.com/attachments/1475819946737930445/1481527606636445716/a-professional-logo-design-featuring-a-b_A7_r301uQ1iXBue3BN-5VA_kEMnFi-3TAeEBn043LE_5g_cover.jpeg?ex=69b3a39a&is=69b2521a&hm=24e151fa334ec405aa0369cd47a6bf471ef9d996f1de6dc96c1d0e68e313db83")
 
     return embed
 
